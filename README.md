@@ -12,9 +12,9 @@ Worker με D1 + R2.
 
 | URL | Ποιος | Τι κάνει |
 |-----|-------|----------|
-| `/` | Φωτογράφος (passcode) | Επιλογή φωτό → επεξεργασία στον browser (downscale + logo + χρωματισμός + AVIF, σε Web Worker) → upload σε R2 → confirm. Offline ουρά σε IndexedDB, χειροκίνητο retry. |
+| `/` | Φωτογράφος (passcode) | Επιλογή φωτό (με δυνατότητα καταχώρισης σε προηγούμενη βραδιά) -> επεξεργασία στον browser (downscale + logo + χρωματισμός + AVIF, σε Web Worker) -> upload σε R2 -> confirm. Offline ουρά σε IndexedDB, χειροκίνητο retry. |
 | `/manager` | Διαχειριστής (passcode) | Έγκριση / απόκρυψη / οριστική διαγραφή ανά φωτογραφία, τίτλος βραδιάς, διακόπτης αυτόματης δημοσίευσης, λήψη. |
-| `/live` | Κανείς (δημόσιο) | Γκαλερί για τα κινητά των καλεσμένων· ανανεώνεται μόνη της. |
+| `/live` | Κανείς (δημόσιο) | Γκαλερί για τα κινητά των καλεσμένων με μία καρτέλα ανά βραδιά· ανανεώνεται μόνη της. |
 | `/wall` | Κανείς (δημόσιο) | Full-screen slideshow για προτζέκτορα + χορηγικά. |
 
 Worker (`worker/src/index.ts`):
@@ -35,13 +35,13 @@ Worker (`worker/src/index.ts`):
 
 | # | Sub-project | Κατάσταση |
 |---|-------------|-----------|
-| 1 | Capture + Process + Upload | ✅ Deployed |
-| 2 | Manager UI | ✅ Deployed |
-| 3 | Moderation (approve / hide / delete) | ✅ Υλοποιημένο |
-| 4 | Photo Wall | ✅ Deployed |
-| 5 | PWA + offline | ✅ Υλοποιημένο |
-| 6 | Tokens + rate limiting + σερβίρισμα εικόνων | ✅ Υλοποιημένο |
-| 7 | AI curation (vision scoring, captions) | ⏳ Δεν ξεκίνησε |
+| 1 | Capture + Process + Upload | Deployed |
+| 2 | Manager UI | Deployed |
+| 3 | Moderation (approve / hide / delete) | Υλοποιημένο |
+| 4 | Photo Wall | Deployed |
+| 5 | PWA + offline | Υλοποιημένο |
+| 6 | Tokens + rate limiting + σερβίρισμα εικόνων | Υλοποιημένο |
+| 7 | AI curation (vision scoring, captions) | Δεν ξεκίνησε |
 
 Specs: `docs/superpowers/specs/`.
 
@@ -59,17 +59,19 @@ Specs: `docs/superpowers/specs/`.
 
 Οι δύο δημόσιες σελίδες δείχνουν **μόνο** εγκεκριμένες φωτογραφίες.
 
-### Wall και live
+### Wall, live και ενσωμάτωση
 
 - Προτζέκτορας: `https://<origin>/wall`. Κουμπί πλήρους οθόνης, κρύβεται μετά από 3s.
 - Η ημερομηνία είναι η σημερινή (τοπική) και **γυρίζει μόνη της** μετά τα μεσάνυχτα.
   Κλείδωμα σε συγκεκριμένη μέρα: `?date=YYYY-MM-DD`.
 - Χορηγικά: `static/sponsors.json` (μήνυμα ή εικόνα, προαιρετικό `durationMs`).
-  Λάθος ή άδειο αρχείο → το wall συνεχίζει μόνο με φωτό.
+  Λάθος ή άδειο αρχείο -> το wall συνεχίζει μόνο με φωτό.
+- Ενσωμάτωση σε εξωτερική σελίδα (π.χ. WordPress/Elementor) με ένα iframe και αυτόματο
+  resize ύψους: δες [EMBED.md](EMBED.md).
 
 ### PWA
 
-Το `/` εγκαθίσταται σαν εφαρμογή (Android: "Add to Home screen", iOS: Μοιραστείτε →
+Το `/` εγκαθίσταται σαν εφαρμογή (Android: "Add to Home screen", iOS: Μοιραστείτε ->
 Στην οθόνη Αφετηρίας, desktop: το εικονίδιο στη μπάρα διευθύνσεων). Ο service worker
 κρατάει το app shell, οπότε ανοίγει και χωρίς δίκτυο.
 
@@ -85,7 +87,7 @@ bun run dev          # frontend (Vite) στο :5173
 bunx wrangler dev    # worker τοπικά στο :8787
 bun test             # unit tests (bun:test)
 bun run check        # svelte-check
-bun run build        # static build → build/
+bun run build        # static build -> build/
 ```
 
 Ο frontend διαβάζει το Worker URL από το `VITE_WORKER_URL` (fallback `http://localhost:8787`).
@@ -127,7 +129,7 @@ bun run build        # static build → build/
 
 - Μια κρυφή φωτογραφία φεύγει αμέσως από τις δημόσιες σελίδες, αλλά το αρχείο παραμένει
   προσβάσιμο σε όποιον έχει ήδη το άμεσο URL του (το κλειδί περιέχει uuid, δεν μαντεύεται).
-  Για να εξαφανιστεί εντελώς, θέλει διαγραφή — η οποία καθαρίζει και το edge cache της
+  Για να εξαφανιστεί εντελώς, θέλει διαγραφή, η οποία καθαρίζει και το edge cache της
   εικόνας, όχι μόνο το αρχείο.
 - Το `/live` κάνει polling κάθε 20 δευτερόλεπτα. Είναι φθηνό επειδή η απάντηση είναι
   edge-cached, αλλά δεν είναι push: μια νέα φωτογραφία εμφανίζεται μέσα σε ~20s.
