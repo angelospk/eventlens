@@ -1,5 +1,7 @@
 # EventLens
 
+<a href="https://deepwiki.com/angelospk/eventlens"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki"></a>
+
 Φωτογραφίες εκδήλωσης, από τον φακό στην οθόνη του χώρου. Ένας φωτογράφος ανεβάζει,
 ένας διαχειριστής εγκρίνει, και η βραδιά παίζει σε προτζέκτορα ή στα κινητά του κόσμου.
 
